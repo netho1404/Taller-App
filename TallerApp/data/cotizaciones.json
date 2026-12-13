@@ -15,23 +15,5 @@
         ],
         "notas": "Garantía de calidad.",
         "estado": "Pendiente"
-    },
-    {
-        "numero": "C-202612121614",
-        "fecha": "2026-12-12",
-        "negocio_seleccionado": "Grease Monkey",
-        "numero_cliente": "0001",
-        "cliente_rfc": "",
-        "cliente_nombre": "POPIN",
-        "cliente_tel": "6123547896",
-        "items": [
-            {
-                "desc": "Servicio / Block de concreto",
-                "cantidad": 1.0,
-                "precio": 500.0
-            }
-        ],
-        "notas": "Garantía de calidad. ¡Todo al centavo!",
-        "estado": "Pendiente"
     }
 ]

@@ -19,6 +19,66 @@ CONFIG_FILE = os.path.join(DATA_DIR, "config.json")
 LOGO_FILE = os.path.join(DATA_DIR, "logo.png")
 LOGO_FOOTER_FILE = os.path.join(DATA_DIR, "logo_footer.png")
 
+# Catálogos oficiales SAT 4.0
+REGIMENES_SAT = [
+    "601 - General de Ley Personas Morales",
+    "603 - Personas Morales con Fines no Lucrativos",
+    "605 - Sueldos y Salarios e Ingresos Asimilados a Salarios",
+    "606 - Arrendamiento",
+    "608 - Demás ingresos",
+    "610 - Residentes en el Extranjero sin Establecimiento Permanente en México",
+    "611 - Ingresos por Dividendos (Socios y Accionistas)",
+    "612 - Personas Físicas con Actividades Empresariales y Profesionales",
+    "614 - Ingresos por intereses",
+    "615 - Régimen de los ingresos por obtención de premios",
+    "616 - Sin obligaciones fiscales",
+    "620 - Sociedades Cooperativas de Producción que optan por diferir sus ingresos",
+    "621 - Incorporación Fiscal",
+    "622 - Actividades Agrícolas, Ganaderas, Silvícolas y Pesqueras",
+    "623 - Opcional para Grupos de Sociedades",
+    "624 - Coordinados",
+    "625 - Régimen de las Actividades Empresariales con ingresos a través de Plataformas Tecnológicas",
+    "626 - Régimen Simplificado de Confianza (RESICO)"
+]
+
+USOS_CFDI_SAT = [
+    "G01 - Adquisición de mercancías",
+    "G02 - Devoluciones, descuentos o bonificaciones",
+    "G03 - Gastos en general",
+    "I01 - Construcciones",
+    "I02 - Mobilario y equipo de oficina por inversiones",
+    "I03 - Equipo de transporte",
+    "I04 - Equipo de cómputo y accesorios",
+    "I05 - Dados, troqueles, moldes y matrices",
+    "I06 - Comunicaciones telefónicas",
+    "I07 - Comunicaciones satelitales",
+    "I08 - Otra maquinaria y equipo",
+    "D01 - Honorarios médicos, dentales y gastos hospitalarios",
+    "D02 - Gastos médicos por incapacidad o discapacidad",
+    "D03 - Gastos funerales",
+    "D04 - Donativos",
+    "D05 - Realizados en pagos reales por servicios educativos (colegiaturas)",
+    "D06 - Primas por seguros de gastos médicos",
+    "D07 - Gastos de transportación escolar obligatoria",
+    "D08 - Depósitos en cuentas para el ahorro, primas que tengan como base planes de pensiones",
+    "D09 - Pagos por servicios educativos (colegiaturas)",
+    "S01 - Sin efectos fiscales"
+]
+
+FORMAS_PAGO_SAT = [
+    "01 - Efectivo",
+    "02 - Cheque nominativo",
+    "03 - Transferencia electrónica de fondos",
+    "04 - Tarjeta de crédito",
+    "28 - Tarjeta de débito",
+    "99 - Por definir"
+]
+
+METODOS_PAGO_SAT = [
+    "PUE - Pago en una sola exhibición",
+    "PPD - Pago en parcialidades o diferido"
+]
+
 def load_json(filepath):
     if os.path.exists(filepath):
         with open(filepath, "r", encoding="utf-8") as f:
@@ -36,6 +96,9 @@ def load_config():
     cfg = {
         "negocio_1": "Taller Mecánico El Rápido",
         "negocio_2": "Baja Block",
+        "razon_social_emisor": "Servicios Automotrices y Construcciones S.A. de C.V.",
+        "rfc_emisor": "XAXX010101000",
+        "regimen_emisor": "601 - General de Ley Personas Morales",
         "direccion": "Av. Insurgentes Sur 123, CDMX",
         "telefono": "55 1234 5678",
         "email": "contacto@email.com",
@@ -112,15 +175,23 @@ def generar_pdf(doc_tipo, datos, filename):
     if not os.path.exists(logo_a_usar):
         logo_a_usar = LOGO_FILE if os.path.exists(LOGO_FILE) else LOGO_FOOTER_FILE
 
+    razon_social = config.get('razon_social_emisor', 'Mi Empresa S.A. de C.V.')
+    rfc_negocio = config.get('rfc_emisor', 'XAXX010101000')
+    reg_negocio = config.get('regimen_emisor', '601 - General de Ley Personas Morales')
+
     if os.path.exists(logo_a_usar):
         try:
             logo_img = crear_imagen_proporcional(logo_a_usar, 180, 90)
             logo_img.hAlign = 'LEFT'
-            col_izq = [logo_img, Spacer(1, 8), Paragraph(f"<b>{nombre_negocio_activo}</b><br/>{config['direccion']}<br/>Tel: {config['telefono']} | {config['email']}", normal_style)]
+            col_izq = [logo_img, Spacer(1, 8), Paragraph(f"<b>{nombre_negocio_activo}</b><br/><b>Razón Social:</b> {razon_social}<br/>RFC: {rfc_negocio}<br/>Régimen: {reg_negocio}<br/>{config['direccion']}<br/>Tel: {config['telefono']} | {config['email']}", normal_style)]
         except:
-            col_izq = Paragraph(f"<b>{nombre_negocio_activo}</b><br/>{config['direccion']}<br/>Tel: {config['telefono']} | {config['email']}", normal_style)
+            col_izq = Paragraph(f"<b>{nombre_negocio_activo}</b><br/><b>Razón Social:</b> {razon_social}<br/>RFC: {rfc_negocio}<br/>Régimen: {reg_negocio}<br/>{config['direccion']}<br/>Tel: {config['telefono']} | {config['email']}", normal_style)
     else:
-        col_izq = Paragraph(f"<b>{nombre_negocio_activo}</b><br/>{config['direccion']}<br/>Tel: {config['telefono']} | {config['email']}", normal_style)
+        col_izq = Paragraph(f"<b>{nombre_negocio_activo}</b><br/><b>Razón Social:</b> {razon_social}<br/>RFC: {rfc_negocio}<br/>Régimen: {reg_negocio}<br/>{config['direccion']}<br/>Tel: {config['telefono']} | {config['email']}", normal_style)
+
+    info_fiscal_extra = ""
+    if datos.get('cliente_regimen') or datos.get('cliente_cp'):
+        info_fiscal_extra = f"<br/>Régimen: {datos.get('cliente_regimen', 'N/A')} | CP: {datos.get('cliente_cp', 'N/A')} | Uso CFDI: {datos.get('cliente_uso_cfdi', 'N/A')}"
 
     header_data = [
         [
@@ -134,8 +205,8 @@ def generar_pdf(doc_tipo, datos, filename):
     story.append(Spacer(1, 15))
 
     cliente_data = [
-        [Paragraph(f"<b>DATOS DEL CLIENTE:</b><br/>No. de Cliente: {datos.get('numero_cliente', 'N/A')}<br/>RFC: {datos.get('cliente_rfc', 'N/A')}<br/>Nombre: {datos['cliente_nombre']}<br/>Teléfono: {datos['cliente_tel']}", normal_style),
-         Paragraph(f"<b>CONDICIONES / INFO:</b><br/>Servicio expedido por {nombre_negocio_activo}<br/>Validez de la cotización: 15 días", normal_style)]
+        [Paragraph(f"<b>DATOS DEL CLIENTE:</b><br/>No. de Cliente: {datos.get('numero_cliente', 'N/A')}<br/>RFC: {datos.get('cliente_rfc', 'N/A')}<br/>Nombre: {datos['cliente_nombre']}<br/>Teléfono: {datos['cliente_tel']}{info_fiscal_extra}", normal_style),
+         Paragraph(f"<b>CONDICIONES / PAGO:</b><br/>Método: {datos.get('metodo_pago', 'PUE')}<br/>Forma: {datos.get('forma_pago', '99 - Por definir')}<br/>Validez: 15 días", normal_style)]
     ]
     t_cliente = Table(cliente_data, colWidths=[266, 266])
     t_cliente.setStyle(TableStyle([
@@ -196,7 +267,7 @@ def generar_pdf(doc_tipo, datos, filename):
 
     story.append(Spacer(1, 25))
     
-    notas_texto = f"<b>Observaciones y Garantía:</b><br/>{datos.get('notas', '¡Gracias por su preferencia, caon! Todo queda al 100.')}"
+    notas_texto = f"<b>Observaciones y Garantía:</b><br/>{datos.get('notas', '¡Gracias por su preferencia! Todo queda al 100.')}"
     p_notas = Paragraph(notas_texto, normal_style)
 
     if os.path.exists(logo_a_usar):
@@ -219,14 +290,14 @@ def generar_pdf(doc_tipo, datos, filename):
 
 st.title("🐕 TallerApp & Baja Block - Cotizaciones y Facturación")
 
-menu = st.sidebar.selectbox("Menú Principal", ["Cotizaciones", "Facturas", "Nuevo Documento", "Configuración"])
+menu = st.sidebar.selectbox("Menú Principal", ["Cotizaciones", "Facturas", "Clientes", "Nuevo Documento", "Configuración"])
 
 cotizaciones = load_json(COT_FILE)
 facturas = load_json(FAC_FILE)
 clientes_guardados = load_json(CLIENTES_FILE)
 
 if menu == "Configuración":
-    st.header("⚙️ Configuración de Nombres y Logos")
+    st.header("⚙️ Configuración del Negocio y Datos Fiscales Emisor")
     
     col_l1, col_l2 = st.columns(2)
     with col_l1:
@@ -256,11 +327,20 @@ if menu == "Configuración":
                 st.rerun()
 
     with st.form("config_form"):
-        st.subheader("Nombres de los Negocios")
+        st.subheader("Nombres de los Negocios y Datos Fiscales Emisor")
         negocio_1 = st.text_input("Nombre de Negocio 1 (Usa Logo 1)", config.get("negocio_1", "Taller Mecánico El Rápido"))
         negocio_2 = st.text_input("Nombre de Negocio 2 (Usa Logo 2)", config.get("negocio_2", "Baja Block"))
         
-        direccion = st.text_input("Dirección", config.get("direccion", ""))
+        razon_social_emisor = st.text_input("Razón Social del Emisor (Nombre Fiscal)", config.get("razon_social_emisor", "Servicios S.A. de C.V."))
+        rfc_emisor = st.text_input("RFC del Emisor (Tuyo)", config.get("rfc_emisor", "XAXX010101000"))
+        
+        try:
+            reg_emi_idx = REGIMENES_SAT.index(config.get("regimen_emisor", REGIMENES_SAT[0]))
+        except:
+            reg_emi_idx = 0
+        regimen_emisor = st.selectbox("Régimen Fiscal del Emisor", REGIMENES_SAT, index=reg_emi_idx)
+
+        direccion = st.text_input("Dirección Fiscal", config.get("direccion", ""))
         telefono = st.text_input("Teléfono", config.get("telefono", ""))
         email = st.text_input("Correo Electrónico", config.get("email", ""))
         color = st.color_picker("Color Principal del PDF (Franjas y Tablas)", config.get("color_primario", "#1f77b4"))
@@ -270,27 +350,133 @@ if menu == "Configuración":
         if submitted:
             config["negocio_1"] = negocio_1
             config["negocio_2"] = negocio_2
+            config["razon_social_emisor"] = razon_social_emisor.strip()
+            config["rfc_emisor"] = rfc_emisor.strip()
+            config["regimen_emisor"] = regimen_emisor
             config["direccion"] = direccion
             config["telefono"] = telefono
             config["email"] = email
             config["color_primario"] = color
             config["iva"] = iva
             save_config(config)
-            st.success("¡Chulada! Nombres y configuración guardados correctamente. 🐾")
+            st.success("¡Chulada! Configuración del emisor y razón social guardadas correctamente. 🐾")
+
+elif menu == "Clientes":
+    st.header("👥 Gestión de Clientes y Datos Fiscales")
+    st.write("Consulta, registra, edita o elimina los clientes y sus datos fiscales oficiales (SAT 4.0).")
+
+    with st.expander("➕ Registrar Nuevo Cliente Manualmente", expanded=False):
+        with st.form("nuevo_cliente_manual_form"):
+            nm_num = st.text_input("Número de Cliente (Ej. C-001 o 101)")
+            nm_nom = st.text_input("Nombre / Razón Social")
+            nm_rfc = st.text_input("RFC")
+            nm_tel = st.text_input("Teléfono")
+            
+            st.markdown("---")
+            st.markdown("##### 🧾 Datos Fiscales SAT 4.0")
+            
+            nm_reg = st.selectbox("Régimen Fiscal", REGIMENES_SAT, key="reg_new_man")
+            nm_cp = st.text_input("Código Postal Fiscal", value="00000")
+            nm_uso = st.selectbox("Uso de CFDI", USOS_CFDI_SAT, key="uso_new_man")
+
+            submit_new_cli = st.form_submit_button("💾 Guardar Nuevo Cliente")
+            if submit_new_cli:
+                if not nm_num.strip():
+                    st.error("¡Falta el número de cliente!")
+                elif not nm_nom.strip():
+                    st.error("¡Falta el nombre del cliente!")
+                else:
+                    existe = any(c.get("numero_cliente") == nm_num.strip() for c in clientes_guardados)
+                    if existe:
+                        st.error(f"¡El número de cliente '{nm_num.strip()}' ya existe! Usa otro.")
+                    else:
+                        clientes_guardados.append({
+                            "numero_cliente": nm_num.strip(),
+                            "nombre": nm_nom.strip(),
+                            "rfc": nm_rfc.strip(),
+                            "telefono": nm_tel.strip(),
+                            "regimen": nm_reg,
+                            "cp": nm_cp.strip(),
+                            "uso_cfdi": nm_uso
+                        })
+                        save_json(CLIENTES_FILE, clientes_guardados)
+                        st.success(f"¡Cliente #{nm_num.strip()} registrado con éxito! 🐾")
+                        st.rerun()
+
+    st.markdown("---")
+    st.subheader("📋 Lista de Clientes Registrados")
+
+    if not clientes_guardados:
+        st.info("No hay clientes registrados todavía.")
+    else:
+        search_cli = st.text_input("🔍 Buscar cliente por nombre, número o RFC", "").lower()
+        
+        for idx, cli in enumerate(clientes_guardados):
+            c_num = cli.get("numero_cliente", "N/A")
+            c_nom = cli.get("nombre", "Sin Nombre")
+            c_rfc = cli.get("rfc", "N/A")
+            c_tel = cli.get("telefono", "N/A")
+            c_reg = cli.get("regimen", REGIMENES_SAT[10])
+            c_cp = cli.get("cp", "00000")
+            c_uso = cli.get("uso_cfdi", USOS_CFDI_SAT[2])
+
+            if search_cli and search_cli not in c_num.lower() and search_cli not in c_nom.lower() and search_cli not in c_rfc.lower():
+                continue
+
+            try:
+                reg_idx = REGIMENES_SAT.index(c_reg)
+            except:
+                reg_idx = 0
+
+            try:
+                uso_idx = USOS_CFDI_SAT.index(c_uso)
+            except:
+                uso_idx = 0
+
+            with st.expander(f"Cliente #{c_num} - {c_nom} (RFC: {c_rfc})"):
+                with st.form(key=f"edit_cli_form_{idx}"):
+                    new_num = st.text_input("Número de Cliente", value=c_num, key=f"ec_num_{idx}")
+                    new_nom = st.text_input("Nombre / Razón Social", value=c_nom, key=f"ec_nom_{idx}")
+                    new_rfc = st.text_input("RFC", value=c_rfc, key=f"ec_rfc_{idx}")
+                    new_tel = st.text_input("Teléfono", value=c_tel, key=f"ec_tel_{idx}")
+                    
+                    st.markdown("---")
+                    st.markdown("##### 🧾 Datos Fiscales SAT 4.0")
+                    new_reg = st.selectbox("Régimen Fiscal", REGIMENES_SAT, index=reg_idx, key=f"ec_reg_{idx}")
+                    new_cp = st.text_input("Código Postal Fiscal", value=c_cp, key=f"ec_cp_{idx}")
+                    new_uso = st.selectbox("Uso de CFDI", USOS_CFDI_SAT, index=uso_idx, key=f"ec_uso_{idx}")
+
+                    col_e1, col_e2 = st.columns(2)
+                    with col_e1:
+                        save_btn = st.form_submit_button("💾 Guardar Cambios")
+
+                    if save_btn:
+                        clientes_guardados[idx] = {
+                            "numero_cliente": new_num.strip(),
+                            "nombre": new_nom.strip(),
+                            "rfc": new_rfc.strip(),
+                            "telefono": new_tel.strip(),
+                            "regimen": new_reg,
+                            "cp": new_cp.strip(),
+                            "uso_cfdi": new_uso
+                        }
+                        save_json(CLIENTES_FILE, clientes_guardados)
+                        st.success(f"¡Cliente #{new_num} y sus datos fiscales actualizados con éxito! 🐾")
+                        st.rerun()
+
+                if st.button(f"🗑️ Borrar Cliente #{c_num}", key=f"del_cli_{idx}"):
+                    clientes_guardados.pop(idx)
+                    save_json(CLIENTES_FILE, clientes_guardados)
+                    st.success(f"¡Cliente #{c_num} eliminado por completo! 🐾")
+                    st.rerun()
 
 elif menu == "Nuevo Documento":
     st.header("📄 Crear Nueva Cotización o Factura")
 
     if st.button("🔄 Nueva Cotización / Limpiar Formulario"):
-        if "num_cliente_val" in st.session_state:
-            st.session_state.num_cliente_val = ""
-        if "rfc_val" in st.session_state:
-            st.session_state.rfc_val = ""
-        if "cli_nombre_val" in st.session_state:
-            st.session_state.cli_nombre_val = ""
-        if "cli_tel_val" in st.session_state:
-            st.session_state.cli_tel_val = ""
         st.session_state.lista_items = [{"desc": "Servicio / Block de concreto", "cantidad": 1.0, "precio": 500.0}]
+        if "selected_client_num" in st.session_state:
+            st.session_state.selected_client_num = ""
         st.success("¡Formulario reiniciado con éxito! 🐾")
         st.rerun()
 
@@ -304,42 +490,77 @@ elif menu == "Nuevo Documento":
         [n1, n2]
     )
 
-    st.subheader("1. Datos del Cliente")
-    
+    st.subheader("1. Datos del Cliente y Fiscales")
+
     clientes_dict = {c.get("numero_cliente", ""): c for c in clientes_guardados if c.get("numero_cliente")}
+    lista_cliente_opciones = ["-- Nuevo Cliente / Escribir manualmente --"] + [f"{c.get('numero_cliente')} - {c.get('nombre')}" for c in clientes_guardados if c.get("numero_cliente")]
+
+    selected_option = st.selectbox("Selecciona un cliente existente o escribe uno nuevo", lista_cliente_opciones, key="client_selector")
+
+    if "input_num_cli" not in st.session_state:
+        st.session_state.input_num_cli = ""
+    if "input_rfc" not in st.session_state:
+        st.session_state.input_rfc = ""
+    if "input_nombre" not in st.session_state:
+        st.session_state.input_nombre = ""
+    if "input_tel" not in st.session_state:
+        st.session_state.input_tel = ""
+    if "input_regimen" not in st.session_state:
+        st.session_state.input_regimen = REGIMENES_SAT[10]
+    if "input_cp" not in st.session_state:
+        st.session_state.input_cp = "00000"
+    if "input_uso" not in st.session_state:
+        st.session_state.input_uso = USOS_CFDI_SAT[2]
+
+    if selected_option != "-- Nuevo Cliente / Escribir manualmente --":
+        sel_num = selected_option.split(" - ")[0].strip()
+        if sel_num in clientes_dict:
+            cli_data = clientes_dict[sel_num]
+            st.session_state.input_num_cli = cli_data.get("numero_cliente", "")
+            st.session_state.input_rfc = cli_data.get("rfc", "")
+            st.session_state.input_nombre = cli_data.get("nombre", "")
+            st.session_state.input_tel = cli_data.get("telefono", "")
+            st.session_state.input_regimen = cli_data.get("regimen", REGIMENES_SAT[10])
+            st.session_state.input_cp = cli_data.get("cp", "00000")
+            st.session_state.input_uso = cli_data.get("uso_cfdi", USOS_CFDI_SAT[2])
+
+    num_cliente = st.text_input("Número de Cliente", value=st.session_state.input_num_cli, key="input_num_cli")
     
-    if "num_cliente_val" not in st.session_state:
-        st.session_state.num_cliente_val = ""
-    if "rfc_val" not in st.session_state:
-        st.session_state.rfc_val = ""
-    if "cli_nombre_val" not in st.session_state:
-        st.session_state.cli_nombre_val = ""
-    if "cli_tel_val" not in st.session_state:
-        st.session_state.cli_tel_val = ""
+    if num_cliente.strip() in clientes_dict:
+        matched_cli = clientes_dict[num_cliente.strip()]
+        st.session_state.input_rfc = matched_cli.get("rfc", st.session_state.input_rfc)
+        st.session_state.input_nombre = matched_cli.get("nombre", st.session_state.input_nombre)
+        st.session_state.input_tel = matched_cli.get("telefono", st.session_state.input_tel)
+        st.session_state.input_regimen = matched_cli.get("regimen", st.session_state.input_regimen)
+        st.session_state.input_cp = matched_cli.get("cp", st.session_state.input_cp)
+        st.session_state.input_uso = matched_cli.get("uso_cfdi", st.session_state.input_uso)
 
-    def on_num_cliente_change():
-        val = st.session_state.get("num_cliente_field", "").strip()
-        st.session_state.num_cliente_val = val
-        if val in clientes_dict:
-            st.session_state.rfc_val = clientes_dict[val].get("rfc", "")
-            st.session_state.cli_nombre_val = clientes_dict[val].get("nombre", "")
-            st.session_state.cli_tel_val = clientes_dict[val].get("telefono", "")
+    rfc = st.text_input("RFC", value=st.session_state.input_rfc, key="input_rfc")
+    cli_nombre = st.text_input("Nombre / Razón Social", value=st.session_state.input_nombre, key="input_nombre")
+    cli_tel = st.text_input("Teléfono", value=st.session_state.input_tel, key="input_tel")
 
-    num_cliente = st.text_input("Número de Cliente (Escríbelo primero)", value=st.session_state.num_cliente_val, key="num_cliente_field", on_change=on_num_cliente_change).strip()
+    st.markdown("##### 🧾 Datos Fiscales SAT 4.0 (Receptor)")
+    
+    try:
+        reg_doc_idx = REGIMENES_SAT.index(st.session_state.input_regimen)
+    except:
+        reg_doc_idx = 0
 
-    if num_cliente and num_cliente in clientes_dict:
-        if not st.session_state.cli_nombre_val:
-            st.session_state.rfc_val = clientes_dict[num_cliente].get("rfc", "")
-            st.session_state.cli_nombre_val = clientes_dict[num_cliente].get("nombre", "")
-            st.session_state.cli_tel_val = clientes_dict[num_cliente].get("telefono", "")
+    try:
+        uso_doc_idx = USOS_CFDI_SAT.index(st.session_state.input_uso)
+    except:
+        uso_doc_idx = 0
 
-    rfc = st.text_input("RFC", value=st.session_state.rfc_val, key="rfc_field")
-    cli_nombre = st.text_input("Nombre del Cliente", value=st.session_state.cli_nombre_val, key="cli_nombre_field")
-    cli_tel = st.text_input("Teléfono", value=st.session_state.cli_tel_val, key="cli_tel_field")
+    regimen = st.selectbox("Régimen Fiscal", REGIMENES_SAT, index=reg_doc_idx, key="input_regimen_sel")
+    cp = st.text_input("Código Postal Fiscal", value=st.session_state.input_cp, key="input_cp")
+    uso_cfdi = st.selectbox("Uso de CFDI", USOS_CFDI_SAT, index=uso_doc_idx, key="input_uso_sel")
 
-    st.session_state.rfc_val = rfc
-    st.session_state.cli_nombre_val = cli_nombre
-    st.session_state.cli_tel_val = cli_tel
+    st.markdown("##### 💳 Condiciones de Pago")
+    col_p1, col_p2 = st.columns(2)
+    with col_p1:
+        metodo_pago = st.selectbox("Método de Pago", METODOS_PAGO_SAT)
+    with col_p2:
+        forma_pago = st.selectbox("Forma de Pago", FORMAS_PAGO_SAT)
 
     st.subheader("2. Conceptos (Refacciones / Block de Concreto / Mano de Obra)")
 
@@ -366,25 +587,31 @@ elif menu == "Nuevo Documento":
     notas = st.text_area("Observaciones o notas chidas para el PDF", "Garantía de calidad. ¡Todo al centavo!")
 
     if st.button("💾 Guardar y Generar PDF"):
-        if not num_cliente:
+        if not num_cliente.strip():
             st.error("¡Epa! ¡Te faltó poner el Número de Cliente!")
-        elif not cli_nombre:
+        elif not cli_nombre.strip():
             st.error("¡Falta el nombre del cliente, mi estimado!")
         else:
             cliente_encontrado = False
             for c in clientes_guardados:
-                if c.get("numero_cliente") == num_cliente:
-                    c["rfc"] = rfc
-                    c["nombre"] = cli_nombre
-                    c["telefono"] = cli_tel
+                if c.get("numero_cliente") == num_cliente.strip():
+                    c["rfc"] = rfc.strip()
+                    c["nombre"] = cli_nombre.strip()
+                    c["telefono"] = cli_tel.strip()
+                    c["regimen"] = regimen
+                    c["cp"] = cp.strip()
+                    c["uso_cfdi"] = uso_cfdi
                     cliente_encontrado = True
                     break
             if not cliente_encontrado:
                 clientes_guardados.append({
-                    "numero_cliente": num_cliente,
-                    "rfc": rfc,
-                    "nombre": cli_nombre,
-                    "telefono": cli_tel
+                    "numero_cliente": num_cliente.strip(),
+                    "rfc": rfc.strip(),
+                    "nombre": cli_nombre.strip(),
+                    "telefono": cli_tel.strip(),
+                    "regimen": regimen,
+                    "cp": cp.strip(),
+                    "uso_cfdi": uso_cfdi
                 })
             save_json(CLIENTES_FILE, clientes_guardados)
 
@@ -396,10 +623,15 @@ elif menu == "Nuevo Documento":
                     "numero": num_cot,
                     "fecha": now_str,
                     "negocio_seleccionado": negocio_seleccionado,
-                    "numero_cliente": num_cliente,
-                    "cliente_rfc": rfc,
-                    "cliente_nombre": cli_nombre,
-                    "cliente_tel": cli_tel,
+                    "numero_cliente": num_cliente.strip(),
+                    "cliente_rfc": rfc.strip(),
+                    "cliente_nombre": cli_nombre.strip(),
+                    "cliente_tel": cli_tel.strip(),
+                    "cliente_regimen": regimen,
+                    "cliente_cp": cp.strip(),
+                    "cliente_uso_cfdi": uso_cfdi,
+                    "metodo_pago": metodo_pago,
+                    "forma_pago": forma_pago,
                     "items": st.session_state.lista_items,
                     "notas": notas,
                     "estado": "Pendiente"
@@ -409,7 +641,7 @@ elif menu == "Nuevo Documento":
 
                 pdf_path = os.path.join(DATA_DIR, f"{num_cot}.pdf")
                 generar_pdf("Cotización", nuevo_doc, pdf_path)
-                st.success(f"¡Órale! Cotización {num_cot} creada con éxito y cliente guardado. 🐾")
+                st.success(f"¡Órale! Cotización {num_cot} creada con éxito y datos fiscales guardados. 🐾")
                 st.session_state.lista_items = [{"desc": "Servicio / Block de concreto", "cantidad": 1.0, "precio": 500.0}]
             else:
                 num_fac = f"F-{datetime.now().strftime('%Y%m%d%H%M')}"
@@ -417,10 +649,15 @@ elif menu == "Nuevo Documento":
                     "numero": num_fac,
                     "fecha": now_str,
                     "negocio_seleccionado": negocio_seleccionado,
-                    "numero_cliente": num_cliente,
-                    "cliente_rfc": rfc,
-                    "cliente_nombre": cli_nombre,
-                    "cliente_tel": cli_tel,
+                    "numero_cliente": num_cliente.strip(),
+                    "cliente_rfc": rfc.strip(),
+                    "cliente_nombre": cli_nombre.strip(),
+                    "cliente_tel": cli_tel.strip(),
+                    "cliente_regimen": regimen,
+                    "cliente_cp": cp.strip(),
+                    "cliente_uso_cfdi": uso_cfdi,
+                    "metodo_pago": metodo_pago,
+                    "forma_pago": forma_pago,
                     "items": st.session_state.lista_items,
                     "notas": notas
                 }
@@ -429,7 +666,7 @@ elif menu == "Nuevo Documento":
 
                 pdf_path = os.path.join(DATA_DIR, f"{num_fac}.pdf")
                 generar_pdf("Factura", nuevo_doc, pdf_path)
-                st.success(f"¡Chulada! Factura {num_fac} creada con éxito y cliente guardado. 🐾")
+                st.success(f"¡Chulada! Factura {num_fac} creada con éxito y datos fiscales guardados. 🐾")
                 st.session_state.lista_items = [{"desc": "Servicio / Block de concreto", "cantidad": 1.0, "precio": 500.0}]
 
 elif menu == "Cotizaciones":
@@ -441,6 +678,9 @@ elif menu == "Cotizaciones":
             negocio_asoc = c_item.get('negocio_seleccionado', 'Negocio')
             with st.expander(f"Cotización: {c_item['numero']} | {negocio_asoc} | Cliente: {c_item['cliente_nombre']} ({c_item['fecha']}) - Estado: {c_item.get('estado', 'Pendiente')}"):
                 st.write(f"**Negocio Emisor:** {negocio_asoc} | **No. Cliente:** {c_item.get('numero_cliente')} | **RFC:** {c_item.get('cliente_rfc')} | **Tel:** {c_item.get('cliente_tel')}")
+                if c_item.get('cliente_regimen'):
+                    st.write(f"**Régimen:** {c_item.get('cliente_regimen')} | **CP:** {c_item.get('cliente_cp')} | **Uso CFDI:** {c_item.get('cliente_uso_cfdi')}")
+                st.write(f"**Método de Pago:** {c_item.get('metodo_pago', 'PUE')} | **Forma de Pago:** {c_item.get('forma_pago', '99')}")
 
                 tot = sum(item['cantidad'] * item['precio'] for item in c_item['items'])
                 tot_con_iva = tot * (1 + config.get("iva", 16)/100.0)
@@ -470,6 +710,11 @@ elif menu == "Cotizaciones":
                                 "cliente_rfc": c_item.get('cliente_rfc', ''),
                                 "cliente_nombre": c_item['cliente_nombre'],
                                 "cliente_tel": c_item['cliente_tel'],
+                                "cliente_regimen": c_item.get('cliente_regimen', ''),
+                                "cliente_cp": c_item.get('cliente_cp', ''),
+                                "cliente_uso_cfdi": c_item.get('cliente_uso_cfdi', ''),
+                                "metodo_pago": c_item.get('metodo_pago', 'PUE'),
+                                "forma_pago": c_item.get('forma_pago', '99 - Por definir'),
                                 "items": c_item['items'],
                                 "notas": c_item.get('notas', '')
                             }
@@ -501,6 +746,10 @@ elif menu == "Facturas":
             negocio_asoc = f_item.get('negocio_seleccionado', 'Negocio')
             with st.expander(f"Factura: {f_item['numero']} | {negocio_asoc} | Cliente: {f_item['cliente_nombre']} ({f_item['fecha']})"):
                 st.write(f"**Negocio Emisor:** {negocio_asoc} | **No. Cliente:** {f_item.get('numero_cliente')} | **RFC:** {f_item.get('cliente_rfc')} | **Tel:** {f_item.get('cliente_tel')}")
+                if f_item.get('cliente_regimen'):
+                    st.write(f"**Régimen:** {f_item.get('cliente_regimen')} | **CP:** {f_item.get('cliente_cp')} | **Uso CFDI:** {f_item.get('cliente_uso_cfdi')}")
+                st.write(f"**Método de Pago:** {f_item.get('metodo_pago', 'PUE')} | **Forma de Pago:** {f_item.get('forma_pago', '99')}")
+
                 tot = sum(item['cantidad'] * item['precio'] for item in f_item['items'])
                 tot_con_iva = tot * (1 + config.get("iva", 16)/100.0)
                 st.write(f"**Total (con IVA):** ${tot_con_iva:,.2f} MXN")

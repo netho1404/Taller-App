@@ -1,23 +1,11 @@
 [
     {
-        "cif": "0001",
-        "nombre": "Popin",
-        "telefono": "6123456781"
-    },
-    {
-        "cif": "0001s",
-        "nombre": "sdfsdf",
-        "telefono": "sdfsdf"
-    },
-    {
-        "cif": "0002",
-        "nombre": "POPINdfsdf",
-        "telefono": "sdfsdf"
-    },
-    {
         "numero_cliente": "0001",
-        "rfc": "",
         "nombre": "POPIN",
-        "telefono": "6123547896"
+        "rfc": "",
+        "telefono": "6123547896",
+        "regimen": "616 - Sin obligaciones fiscales",
+        "cp": "00000",
+        "uso_cfdi": "G03 - Gastos en general"
     }
 ]

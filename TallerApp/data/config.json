@@ -1,9 +1,18 @@
 {
-    "nombre_taller": "Grease Monkey",
-    "cif": "",
-    "direccion": "La Paz",
-    "telefono": "6121513585",
-    "email": "taller@email.com",
+    "negocio_1": "Grease Monkey",
+    "negocio_2": "Baja Block",
+    "razon_social_emisor": "ABRAHAM ALBERTO NUÑEZ NAVARRO",
+    "rfc_emisor": "NUNA920722UP5",
+    "regimen_emisor": "626 - Régimen Simplificado de Confianza (RESICO)",
+    "emisor_calle": "VILLAS DE LA PLAYA",
+    "emisor_numero": "S/N",
+    "emisor_colonia": "VILLAS DE LA PAZ",
+    "emisor_cp": "23089",
+    "direccion": "Carretera al Sur",
+    "telefono": "6122186510",
+    "email": "tallerabraham92@gmail.com",
     "color_primario": "#d6420f",
-    "iva": 16.0
+    "iva": 16.0,
+    "nombre_taller": "Grease Monkey",
+    "cif": ""
 }

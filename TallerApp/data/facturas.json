@@ -1,0 +1,17 @@
+[
+    {
+        "numero": "F-202612121330",
+        "fecha": "2026-12-12",
+        "cliente_cif": "0001",
+        "cliente_nombre": "Popin",
+        "cliente_tel": "6121816598",
+        "items": [
+            {
+                "desc": "Servicio / Repuesto",
+                "cantidad": 1.0,
+                "precio": 1000.0
+            }
+        ],
+        "notas": "Gracias por su confianza."
+    }
+]

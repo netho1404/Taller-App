@@ -1,1 +1,15 @@
-[]
+[
+    {
+        "numero_cliente": "0001",
+        "rfc": "46465rfgs",
+        "nombre": "dfgsdfgsdfg",
+        "telefono": "sdfgsdfg",
+        "email": "",
+        "calle": "",
+        "numero": "",
+        "colonia": "",
+        "regimen": "616 - Sin obligaciones fiscales",
+        "cp": "00000",
+        "uso_cfdi": "G03 - Gastos en general"
+    }
+]

@@ -1,1 +1,28 @@
-[]
+[
+    {
+        "numero": "C-202612131352",
+        "fecha": "2026-12-13",
+        "negocio_seleccionado": "Grease Monkey",
+        "numero_cliente": "0001",
+        "cliente_rfc": "46465rfgs",
+        "cliente_nombre": "dfgsdfgsdfg",
+        "cliente_tel": "sdfgsdfg",
+        "cliente_email": "",
+        "tipo_persona": "Persona Moral",
+        "cliente_calle": "",
+        "cliente_numero": "",
+        "cliente_colonia": "",
+        "cliente_regimen": "616 - Sin obligaciones fiscales",
+        "cliente_cp": "00000",
+        "cliente_uso_cfdi": "G03 - Gastos en general",
+        "items": [
+            {
+                "desc": "Servicio / Block de concreto",
+                "cantidad": 1.0,
+                "precio": 500.0
+            }
+        ],
+        "notas": "Garantía de calidad. ¡Todo al centavo!",
+        "estado": "Pendiente"
+    }
+]

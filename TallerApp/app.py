@@ -545,6 +545,8 @@ elif menu == "Nuevo Documento":
 
     if st.button("🔄 Nueva Cotización / Limpiar Formulario"):
         st.session_state.lista_items = [{"desc": "Servicio / Block de concreto", "cantidad": 1.0, "precio": 500.0}]
+        if "pdf_generado" in st.session_state:
+            del st.session_state.pdf_generado
         if "selected_client_num" in st.session_state:
             st.session_state.selected_client_num = ""
         st.success("¡Formulario reiniciado con éxito! 🐾")
@@ -616,7 +618,7 @@ elif menu == "Nuevo Documento":
         with c2:
             st.session_state.lista_items[i]["cantidad"] = st.number_input(f"Cant {i+1}", value=float(item["cantidad"]), min_value=1.0, step=1.0, key=f"cant_{i}")
         with c3:
-            st.session_state.lista_items[i]["precio"] = st.number_input(f"Precio Unit. {i+1} ($)", value=float(item["precio"]), min_value=0.0, key=f"prec_{i}")
+            st.session_state.lista_items[i]["precio"] = st.number_input(f"Precio Unit. {i+1} ($)", value=float(item["precio"]), min_value=0.0, step=1.0, key=f"prec_{i}")
         with c4:
             if st.button("🗑️ Borrar", key=f"del_{i}"):
                 st.session_state.lista_items.pop(i)
@@ -628,7 +630,24 @@ elif menu == "Nuevo Documento":
 
     notas = st.text_area("Observaciones o notas chidas para el PDF", "Garantía de calidad. ¡Todo al centavo!")
 
-    if st.button("💾 Guardar y Generar PDF"):
+    col_btn1, col_btn2 = st.columns(2)
+    with col_btn1:
+        guardar_click = st.button("💾 Guardar y Generar PDF")
+    
+    with col_btn2:
+        if "pdf_generado" in st.session_state and os.path.exists(st.session_state.pdf_generado["path"]):
+            with open(st.session_state.pdf_generado["path"], "rb") as f_dl:
+                st.download_button(
+                    label=f"📥 Descargar PDF Generado ({st.session_state.pdf_generado['nombre']})",
+                    data=f_dl.read(),
+                    file_name=st.session_state.pdf_generado["nombre"],
+                    mime="application/pdf",
+                    key="dl_nuevo_doc_reciente"
+                )
+        else:
+            st.info("💡 Genera el PDF para habilitar el botón de descarga aquí.")
+
+    if guardar_click:
         if not num_cliente.strip():
             st.error("¡Epa! ¡Te faltó poner el Número de Cliente!")
         elif not cli_nombre.strip():
@@ -695,8 +714,10 @@ elif menu == "Nuevo Documento":
 
                 pdf_path = os.path.join(DATA_DIR, f"{num_cot}.pdf")
                 generar_pdf("Cotización", nuevo_doc, pdf_path)
+                st.session_state.pdf_generado = {"path": pdf_path, "nombre": f"{num_cot}.pdf"}
                 st.success(f"¡Órale! Cotización {num_cot} creada con éxito y retención calculada. 🐾")
                 st.session_state.lista_items = [{"desc": "Servicio / Block de concreto", "cantidad": 1.0, "precio": 500.0}]
+                st.rerun()
             else:
                 num_fac = f"F-{datetime.now().strftime('%Y%m%d%H%M')}"
                 nuevo_doc = {
@@ -723,15 +744,27 @@ elif menu == "Nuevo Documento":
 
                 pdf_path = os.path.join(DATA_DIR, f"{num_fac}.pdf")
                 generar_pdf("Factura", nuevo_doc, pdf_path)
+                st.session_state.pdf_generado = {"path": pdf_path, "nombre": f"{num_fac}.pdf"}
                 st.success(f"¡Chulada! Factura {num_fac} creada con éxito y retención calculada. 🐾")
                 st.session_state.lista_items = [{"desc": "Servicio / Block de concreto", "cantidad": 1.0, "precio": 500.0}]
+                st.rerun()
 
 elif menu == "Cotizaciones":
     st.header("📋 Historial de Cotizaciones")
     if not cotizaciones:
         st.info("No hay cotizaciones guardadas todavía, carnal.")
     else:
+        search_cot = st.text_input("🔍 Buscar cotización por número, nombre de cliente, RFC o número de cliente", "", key="search_cot_input").lower()
+
         for idx, c_item in enumerate(cotizaciones):
+            c_num = c_item.get('numero', '').lower()
+            c_nom = c_item.get('cliente_nombre', '').lower()
+            c_rfc = c_item.get('cliente_rfc', '').lower()
+            c_ncli = str(c_item.get('numero_cliente', '')).lower()
+
+            if search_cot and search_cot not in c_num and search_cot not in c_nom and search_cot not in c_rfc and search_cot not in c_ncli:
+                continue
+
             negocio_asoc = c_item.get('negocio_seleccionado', 'Negocio')
             tp_item = c_item.get('tipo_persona', 'Persona Moral')
             with st.expander(f"Cotización: {c_item['numero']} | {negocio_asoc} | Cliente: {c_item['cliente_nombre']} ({tp_item}) - Estado: {c_item.get('estado', 'Pendiente')}"):
@@ -808,7 +841,17 @@ elif menu == "Facturas":
     if not facturas:
         st.info("No hay facturas registradas todavía, mi buen.")
     else:
+        search_fac = st.text_input("🔍 Buscar factura por número, nombre de cliente, RFC o número de cliente", "", key="search_fac_input").lower()
+
         for idx, f_item in enumerate(facturas):
+            f_num = f_item.get('numero', '').lower()
+            f_nom = f_item.get('cliente_nombre', '').lower()
+            f_rfc = f_item.get('cliente_rfc', '').lower()
+            f_ncli = str(f_item.get('numero_cliente', '')).lower()
+
+            if search_fac and search_fac not in f_num and search_fac not in f_nom and search_fac not in f_rfc and search_fac not in f_ncli:
+                continue
+
             negocio_asoc = f_item.get('negocio_seleccionado', 'Negocio')
             tp_item = f_item.get('tipo_persona', 'Persona Moral')
             with st.expander(f"Factura: {f_item['numero']} | {negocio_asoc} | Cliente: {f_item['cliente_nombre']} ({tp_item})"):

@@ -1,0 +1,28 @@
+[
+    {
+        "numero_cliente": "0001",
+        "rfc": "46465rfgs",
+        "nombre": "dfgsdfgsdfg",
+        "telefono": "sdfgsdfg",
+        "email": "",
+        "calle": "",
+        "numero": "",
+        "colonia": "",
+        "regimen": "616 - Sin obligaciones fiscales",
+        "cp": "00000",
+        "uso_cfdi": "G03 - Gastos en general"
+    },
+    {
+        "numero_cliente": "0002",
+        "rfc": "",
+        "nombre": "popin",
+        "telefono": "1234567890",
+        "email": "",
+        "calle": "",
+        "numero": "",
+        "colonia": "",
+        "regimen": "616 - Sin obligaciones fiscales",
+        "cp": "00000",
+        "uso_cfdi": "G03 - Gastos en general"
+    }
+]
